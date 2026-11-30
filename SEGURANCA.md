@@ -11,9 +11,16 @@
 | RS07 | `app/csrf.php` · `csrfToken()`, `requireCsrf()`; `public/index.php` | Cada POST passa pelo token de 32 bytes aleatórios associado à sessão. A comparação usa `hash_equals()`. |
 | RS08 | `app/session.php` · `startSession()`, `authenticateSession()`, `endSession()` | Cookies com HttpOnly e SameSite=Lax, modo estrito e Secure quando o servidor indica HTTPS. O login troca o ID e o logout expira o cookie e destrói a sessão. |
 | RS09 | `app/validation.php`; `app/tickets.php` · `ticketErrors()`; `app/ticket_actions.php` · `ticketStatusAction()`, `ticketResponseAction()` | Validação de tipo, codificação, tamanho e escolhas. A transição usa a regra de próximo estado e atualiza somente a linha com o estado anterior esperado. |
-| RS10 | `app/auth.php` · `registerAction()`; `database/seed.php` | O INSERT público fixa `funcionario`. A criação de Roberto fica no seed CLI, que rejeita uma colisão de identidade em vez de elevar uma conta existente. |
+| RS10 | `app/auth.php` · `registerAction()`; `database/seed.php` | O INSERT público fixa `funcionario`. O seed cria Roberto via CLI com `APP_ENV=local` e rejeita colisões de identidade. |
 
 ## Achados e correções
+
+| ID | Severidade | Achado | Correção e verificação |
+| --- | --- | --- | --- |
+| A01 | Média | O seed e o README continham as senhas fixas das contas fictícias, incluindo a de Roberto. | O seed exige `APP_ENV=local` e lê `SEED_PASSWORD_ROBERTO`, `SEED_PASSWORD_CARLOS` e `SEED_PASSWORD_MARIANA` do ambiente do processo ou do `.env` local. O README documenta a configuração sem publicar valores. A suíte usa as mesmas variáveis. |
+| A02 | Informativa | O ambiente da auditoria recusou sockets TCP e Unix. A suíte parou na conexão inicial, com os 12 cenários sem execução HTTP. | Pendente. A suíte será executada no terminal local fora do sandbox, com PHP e MariaDB em execução. [Testes](TESTES.md) |
+
+### Achados da revisão inicial
 
 | Achado | Evidência | Correção e verificação |
 | --- | --- | --- |

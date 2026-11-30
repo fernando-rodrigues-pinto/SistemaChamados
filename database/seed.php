@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app/database.php';
+require_once __DIR__ . '/demo_passwords.php';
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -10,9 +11,9 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $users = [
-    ['Roberto', 'roberto@example.test', 'Demo-Roberto-42', 'administrador'],
-    ['Carlos', 'carlos@example.test', 'Demo-Carlos-42', 'funcionario'],
-    ['Mariana', 'mariana@example.test', 'Demo-Mariana-42', 'funcionario'],
+    ['Roberto', 'roberto@example.test', 'administrador'],
+    ['Carlos', 'carlos@example.test', 'funcionario'],
+    ['Mariana', 'mariana@example.test', 'funcionario'],
 ];
 
 $tickets = [
@@ -23,6 +24,13 @@ $tickets = [
 ];
 
 try {
+    $config = databaseConfig();
+    $environment = getenv('APP_ENV');
+    if (($environment === false ? ($config['APP_ENV'] ?? null) : $environment) !== 'local') {
+        throw new DomainException('O seed de demonstração exige APP_ENV=local.');
+    }
+    $passwords = demoPasswords($config);
+
     $pdo = database();
     $pdo->beginTransaction();
 
@@ -33,7 +41,8 @@ try {
     $findUser = $pdo->prepare('SELECT id, nome, perfil, password_hash FROM users WHERE email = ?');
     $ids = [];
 
-    foreach ($users as [$name, $email, $password, $role]) {
+    foreach ($users as [$name, $email, $role]) {
+        $password = $passwords[$name];
         $insertUser->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT), $role]);
         $findUser->execute([$email]);
         $user = $findUser->fetch();

@@ -41,16 +41,23 @@ SQL
 unset chamados_db_password
 
 sudo mariadb sistema_chamados < database/schema.sql
-php database/seed.php
 ```
 
 Se a sua instância exigir senha administrativa, use o cliente com a opção de senha interativa. Para uma instância por socket Unix, preencha `DB_SOCKET` e crie a conta de aplicação para o host `localhost`. O seed preserva alterações feitas nos exemplos existentes e repõe exemplos excluídos ao ser executado de novo. Se um e-mail de exemplo já estiver associado a outra conta, a transação é revertida.
 
-| Perfil | E-mail fictício | Senha fictícia |
+## Contas de demonstração
+
+No `.env` da raiz do projeto, defina `APP_ENV=local` e preencha uma senha distinta para cada conta. As chaves de `.env.example` têm valores vazios. Em um `.env` já existente, acrescente as chaves. As variáveis do processo, quando definidas, têm prioridade sobre o `.env`.
+
+| Perfil | E-mail fictício | Variável de senha |
 | --- | --- | --- |
-| Roberto · Administrador | `roberto@example.test` | `Demo-Roberto-42` |
-| Carlos · Funcionário | `carlos@example.test` | `Demo-Carlos-42` |
-| Mariana · Funcionária | `mariana@example.test` | `Demo-Mariana-42` |
+| Roberto · Administrador | `roberto@example.test` | `SEED_PASSWORD_ROBERTO` |
+| Carlos · Funcionário | `carlos@example.test` | `SEED_PASSWORD_CARLOS` |
+| Mariana · Funcionária | `mariana@example.test` | `SEED_PASSWORD_MARIANA` |
+
+Use senhas de pelo menos 8 caracteres e até 72 bytes. Para gerar um valor aleatório, execute `php -r 'echo bin2hex(random_bytes(24)), PHP_EOL;'` uma vez por conta. Depois de criar as tabelas e preencher as variáveis, rode `php database/seed.php` na raiz. Use os mesmos valores ao executar `php tests/http.php`.
+
+Se o banco de demonstração ainda contém as contas do seed antigo, inicialize uma base de demonstração nova com as novas senhas. O seed preserva contas existentes e reverte a transação quando as credenciais configuradas divergem das gravadas.
 
 ## Executar e testar
 

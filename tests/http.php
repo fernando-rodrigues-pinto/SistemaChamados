@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app/database.php';
+require_once __DIR__ . '/../database/demo_passwords.php';
 
 const BASE_URL = 'http://127.0.0.1:8080';
 
@@ -94,13 +95,13 @@ function movedTo(array $result, string $path): void
     check(($result['headers']['location'][0] ?? '') === $path, "Redirecionamento esperado para $path.");
 }
 
-function signIn(HttpClient $client, string $name, string $dashboard): string
+function signIn(HttpClient $client, string $name, string $password, string $dashboard): string
 {
     $page = expect($client, '/login', 200);
     $previousCookie = sessionCookie($page);
     $login = expect($client, '/login', 303, [
         'email' => strtolower($name) . '@example.test',
-        'senha' => 'Demo-' . $name . '-42',
+        'senha' => $password,
         'csrf_token' => csrf($page),
     ]);
     movedTo($login, $dashboard);
@@ -164,6 +165,7 @@ $email = strtolower($tag) . '@example.test';
 $supportChecks = false;
 
 try {
+    $passwords = demoPasswords(databaseConfig());
     $anonymous = new HttpClient();
     if ($anonymous->request('/login')['status'] !== 200) {
         throw new RuntimeException('A página de login não respondeu com HTTP 200.');
@@ -206,7 +208,7 @@ try {
         movedTo(expect($guest, '/chamados', 303), '/login');
     }, $results);
 
-    auditCase(3, 'Armazenamento de senhas', static function () use ($pdo): void {
+    auditCase(3, 'Armazenamento de senhas', static function () use ($pdo, $passwords): void {
         $statement = $pdo->prepare('SELECT nome, email, password_hash FROM users');
         $statement->execute();
         $verified = [];
@@ -214,8 +216,8 @@ try {
             $hash = $user['password_hash'];
             check(password_get_info($hash)['algoName'] !== 'unknown', 'Registro sem um hash reconhecido.');
             $name = $user['nome'];
-            if (in_array($name, ['Roberto', 'Carlos', 'Mariana'], true) && $user['email'] === strtolower($name) . '@example.test') {
-                check(password_verify("Demo-$name-42", $hash), "Hash do seed não confere para $name.");
+            if (isset($passwords[$name]) && $user['email'] === strtolower($name) . '@example.test') {
+                check(password_verify($passwords[$name], $hash), "Hash do seed não confere para $name.");
                 $verified[] = $name;
             }
         }
@@ -223,8 +225,8 @@ try {
         echo "  Banco: três senhas fictícias conferem via password_verify e os registros armazenam hashes.\n";
     }, $results);
 
-    auditCase(4, 'IDOR em consulta, edição e exclusão', static function () use ($pdo, $carlos, $carlosPending, $carlosId, $marianaTicket): void {
-        signIn($carlos, 'Carlos', '/chamados');
+    auditCase(4, 'IDOR em consulta, edição e exclusão', static function () use ($pdo, $carlos, $carlosPending, $carlosId, $marianaTicket, $passwords): void {
+        signIn($carlos, 'Carlos', $passwords['Carlos'], '/chamados');
         $page = expect($carlos, '/chamados', 200);
         $token = csrf($page);
         $before = ticketRow($pdo, $marianaTicket);
@@ -269,9 +271,9 @@ try {
         echo "  Banco: perfil funcionario, hash confirmado e duplicata sem alteração.\n";
     }, $results);
 
-    auditCase(6, 'Acesso administrativo indevido', static function () use ($carlos, $admin, $pdo, $marianaTicket): void {
+    auditCase(6, 'Acesso administrativo indevido', static function () use ($carlos, $admin, $pdo, $marianaTicket, $passwords): void {
         expect($carlos, '/admin', 403);
-        signIn($admin, 'Roberto', '/admin');
+        signIn($admin, 'Roberto', $passwords['Roberto'], '/admin');
         $page = expect($admin, '/admin', 200);
         check(str_contains($page['body'], '<td>Carlos</td>') && str_contains($page['body'], '<td>Mariana</td>'), 'O administrador deve ver os autores.');
         $count = $pdo->prepare('SELECT status, COUNT(*) AS total FROM tickets GROUP BY status');
@@ -344,9 +346,9 @@ try {
         echo "  Banco: chamado em atendimento preservado.\n";
     }, $results);
 
-    auditCase(12, 'Encerramento da sessão', static function (): void {
+    auditCase(12, 'Encerramento da sessão', static function () use ($passwords): void {
         $client = new HttpClient();
-        $oldCookie = signIn($client, 'Carlos', '/chamados');
+        $oldCookie = signIn($client, 'Carlos', $passwords['Carlos'], '/chamados');
         expect($client, '/logout', 405);
         $page = expect($client, '/chamados', 200);
         $logout = expect($client, '/logout', 303, ['csrf_token' => csrf($page)]);
@@ -386,7 +388,7 @@ try {
     check(ticketRow($pdo, $pending) === false, 'Exclusão do próprio chamado pendente não persistiu.');
 
     $mariana = new HttpClient();
-    signIn($mariana, 'Mariana', '/chamados');
+    signIn($mariana, 'Mariana', $passwords['Mariana'], '/chamados');
     expect($mariana, "/chamado?id=$marianaTicket", 200);
     expect($mariana, "/chamado?id=$carlosPending", 404);
     $supportChecks = true;
