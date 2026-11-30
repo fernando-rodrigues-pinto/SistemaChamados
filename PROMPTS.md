@@ -17,6 +17,7 @@ O pedido exigiu a leitura integral do PDF e inspeção somente de leitura antes 
 
 ## Aplicação das diretrizes
 
+- A execução do trabalho foi feita com GPT 6.2 Sol (`medium effort`). Em paralelo, o responsável pelo projeto usou um segundo agente no Gemini (Neon 4, `high effort`) para validar o trabalho ao longo da execução.
 - O planejamento usou MoSCoW, dependências e critérios verificáveis para RF01–RF05 e RS01–RS10.
 - O pedido de interface motivou buscas por `AI design slop UI AI generated web design generic purple gradients excessive rounded cards definition design slop` e por referências de tabelas, formulários e foco. Foram usados o contexto da fila interna, a distinção por perfil e os estados operacionais para orientar a interface. [Nielsen Norman Group](https://www.nngroup.com/articles/ux-context-design/) · [GOV.UK Design System](https://design-system.service.gov.uk/components/error-summary/)
 - O pedido de auditoria foi verificar métodos, sessão, controle por perfil e proprietário, CSRF, escape HTML, PDO, validação e exposição de erros. Os achados e as correções estão em [SEGURANCA.md](SEGURANCA.md).
