@@ -13,12 +13,22 @@ require __DIR__ . '/../app/access.php';
 require __DIR__ . '/../app/validation.php';
 require __DIR__ . '/../app/form.php';
 require __DIR__ . '/../app/auth.php';
+require __DIR__ . '/../app/tickets.php';
+require __DIR__ . '/../app/ticket_actions.php';
 
 $routes = [
     '/' => ['GET' => ['homeAction', null]],
     '/login' => ['GET' => ['loginAction', null], 'POST' => ['loginAction', null]],
     '/cadastro' => ['GET' => ['registerAction', null], 'POST' => ['registerAction', null]],
     '/logout' => ['POST' => ['logoutAction', 'autenticado']],
+    '/chamados' => ['GET' => ['dashboardAction', 'funcionario']],
+    '/admin' => ['GET' => ['dashboardAction', 'administrador']],
+    '/chamado' => ['GET' => ['ticketDetailAction', 'autenticado']],
+    '/chamado/novo' => ['GET' => ['ticketCreateAction', 'funcionario'], 'POST' => ['ticketCreateAction', 'funcionario']],
+    '/chamado/editar' => ['GET' => ['ticketEditAction', 'funcionario'], 'POST' => ['ticketEditAction', 'funcionario']],
+    '/chamado/excluir' => ['GET' => ['ticketDeleteAction', 'autenticado'], 'POST' => ['ticketDeleteAction', 'autenticado']],
+    '/chamado/status' => ['POST' => ['ticketStatusAction', 'administrador']],
+    '/chamado/resposta' => ['POST' => ['ticketResponseAction', 'administrador']],
 ];
 
 secureHeaders();
