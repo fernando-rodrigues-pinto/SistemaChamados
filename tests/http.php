@@ -271,7 +271,7 @@ try {
         echo "  Banco: perfil funcionario, hash confirmado e duplicata sem alteração.\n";
     }, $results);
 
-    auditCase(6, 'Acesso administrativo indevido', static function () use ($carlos, $admin, $pdo, $marianaTicket, $passwords): void {
+    auditCase(6, 'Acesso administrativo indevido', static function () use ($carlos, $admin, $pdo, $marianaTicket, $passwords, $tag): void {
         expect($carlos, '/admin', 403);
         signIn($admin, 'Roberto', $passwords['Roberto'], '/admin');
         $page = expect($admin, '/admin', 200);
@@ -284,6 +284,18 @@ try {
         }
         check(summary($page) === array_values($expected), 'Os contadores globais divergem do banco.');
         expect($admin, "/chamado?id=$marianaTicket", 200);
+
+        $token = csrf(expect($carlos, '/chamado/novo', 200));
+        $id = createTicket($carlos, $token, ticketFields("$tag permissão de resposta"));
+        $before = ticketRow($pdo, $id);
+        check($before !== false, 'Chamado para verificar a autorização de resposta ausente.');
+
+        expect($carlos, "/chamado/resposta?id=$id", 403, [
+            'resposta' => 'Resposta de verificação de permissões.',
+            'csrf_token' => $token,
+        ]);
+        check(ticketRow($pdo, $id) === $before, 'A tentativa de resposta do funcionário alterou o chamado.');
+        echo "  Banco: chamado preservado após a recusa de resposta ao funcionário.\n";
     }, $results);
 
     auditCase(7, 'Manipulação de status', static function () use ($carlos, $pdo, $carlosPending): void {

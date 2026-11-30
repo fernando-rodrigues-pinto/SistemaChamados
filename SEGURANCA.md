@@ -19,6 +19,7 @@
 | --- | --- | --- | --- |
 | A01 | Média | O seed e o README continham as senhas fixas das contas fictícias, incluindo a de Roberto. | O seed exige `APP_ENV=local` e lê `SEED_PASSWORD_ROBERTO`, `SEED_PASSWORD_CARLOS` e `SEED_PASSWORD_MARIANA` do ambiente do processo ou do `.env` local. O README documenta a configuração sem publicar valores. A suíte usa as mesmas variáveis. |
 | A02 | Informativa | O ambiente da auditoria recusou sockets TCP e Unix. A suíte parou na conexão inicial, com os 12 cenários sem execução HTTP. | Pendente. A suíte será executada no terminal local fora do sandbox, com PHP e MariaDB em execução. [Testes](TESTES.md) |
+| A03 | Informativa | A suíte cobria a resposta autorizada pelo administrador e a falta de CSRF, mas faltava verificar a recusa para um funcionário com token válido. | O caso 6 usa a sessão de Carlos e o token confirmado na criação de um chamado temporário. O teste espera HTTP 403 no POST de resposta e compara a linha inteira antes e depois. A execução HTTP fica pendente em A02. |
 
 ### Achados da revisão inicial
 
