@@ -74,15 +74,14 @@ function registerAction(?array $user): void
 
             try {
                 $statement->execute([$values['nome'], $values['email'], password_hash($password, PASSWORD_DEFAULT)]);
-                notify('Conta criada. Entre com seu e-mail e sua senha.');
-                redirect('/login');
             } catch (PDOException $error) {
                 if ((int) ($error->errorInfo[1] ?? 0) !== 1062) {
                     throw $error;
                 }
-
-                $errors['email'] = 'Já existe uma conta com este e-mail. Você pode entrar com ela.';
             }
+
+            notify('Se o e-mail estava disponível, sua conta foi criada. Você já pode tentar entrar.');
+            redirect('/login');
         }
 
         http_response_code(422);

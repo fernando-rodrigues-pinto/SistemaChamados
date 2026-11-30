@@ -9,7 +9,7 @@ function textInput(array $input, string $field): string
         return '';
     }
 
-    return preg_replace('/\A\s+|\s+\z/u', '', $value);
+    return mb_trim($value, null, 'UTF-8');
 }
 
 function validText(string $value, int $max, bool $multiline = false): bool

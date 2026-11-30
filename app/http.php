@@ -33,6 +33,7 @@ function notify(string $message): void
 
 function secureHeaders(): void
 {
+    header_remove('X-Powered-By');
     header('Content-Type: text/html; charset=UTF-8');
     header('Cache-Control: no-store');
     header('X-Content-Type-Options: nosniff');
